@@ -18,99 +18,68 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   final TextEditingController searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
-  @override
-  void initState() {
-    super.initState();
-
-    // Future.microtask(() {
-    //   ref.read(recommendedProvider.future);
-    // });
-
-    _scrollController.addListener(() async {
-      final recommendedState = await ref.read(recommendedProvider.future);
-
-      if (_scrollController.position.pixels >=
-              _scrollController.position.maxScrollExtent - 200 &&
-          !recommendedState.isLoading &&
-          recommendedState.hasMore) {
-        recommendedNotifier.loadMore();
-      }
-    });
-  }
-
   Future<void> _refreshData() async {
-    await ref.read(recommendedProvider.notifier).refresh();
     ref.invalidate(categoriesProvider);
+    ref.invalidate(recommendedProvider);
   }
 
   @override
   Widget build(BuildContext context) {
     final categoriesAsync = ref.watch(categoriesProvider);
-    final recommendedState = ref.watch(recommendedProvider);
-    final screenWidth = MediaQuery.of(context).size.width;
+    final recommendedState = ref.watch(recommendedProvider(1));
 
     return Scaffold(
       backgroundColor: Colors.white,
       body: RefreshIndicator(
         onRefresh: _refreshData,
-        child: CustomScrollView(
+        child: SingleChildScrollView(
           controller: _scrollController,
-          slivers: [
-            // 🔹 Header
-            SliverAppBar(
-              pinned: true,
-              automaticallyImplyLeading: false,
-              expandedHeight: MediaQuery.of(context).size.height * 0.25,
-              backgroundColor: Colors.transparent,
-              flexibleSpace: FlexibleSpaceBar(background: _buildHeader()),
-            ),
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header
+              _buildHeader(),
 
-            // 🔹 Categories Section
-            SliverToBoxAdapter(
-              child: categoriesAsync.when(
-                data: (data) {
-                  final categories = data.data;
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: CarouselSlider.builder(
-                      itemCount: categories.length,
-                      itemBuilder: (context, index, realIndex) {
-                        final category = categories[index];
-                        return _serviceItem(
-                          category.categoryImage,
-                          category.categoryName,
-                        );
-                      },
-                      options: CarouselOptions(
-                        height: 130,
-                        autoPlay: false,
-                        viewportFraction: 0.25,
-                        enableInfiniteScroll: true,
+              // Categories
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: categoriesAsync.when(
+                  data:
+                      (categories) => CarouselSlider.builder(
+                        itemCount: categories.length,
+                        itemBuilder: (context, index, realIndex) {
+                          final category = categories[index];
+                          return _serviceItem(
+                            category.categoryImage,
+                            category.categoryName,
+                          );
+                        },
+                        options: CarouselOptions(
+                          height: 130,
+                          viewportFraction: 0.25,
+                        ),
                       ),
-                    ),
-                  );
-                },
-                loading:
-                    () => SizedBox(
-                      height: 150,
-                      child: Center(
-                        child: CircularProgressIndicator(color: Colors.teal),
+                  loading:
+                      () => SizedBox(
+                        height: 150,
+                        child: Center(
+                          child: CircularProgressIndicator(color: Colors.teal),
+                        ),
                       ),
-                    ),
-                error:
-                    (err, stack) => Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Text(
-                        "Failed to load categories",
-                        style: GoogleFonts.ubuntu(color: Colors.red),
+                  error:
+                      (err, stack) => Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Text(
+                          "Failed to load categories",
+                          style: GoogleFonts.ubuntu(color: Colors.red),
+                        ),
                       ),
-                    ),
+                ),
               ),
-            ),
 
-            // 🔹 Recommended Title
-            const SliverToBoxAdapter(
-              child: Padding(
+              // Recommended title
+              const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Text(
                   "Recommended",
@@ -121,71 +90,73 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 ),
               ),
-            ),
 
-            // 🔹 Recommended Grid
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              sliver: SliverGrid(
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 16,
-                  mainAxisSpacing: 15,
-                  childAspectRatio: 0.70,
-                ),
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    if (index < recommendedState.items.length) {
-                      final item = recommendedState.items[index];
-
-                      final images =
-                          (item.shopImg.isNotEmpty)
-                              ? item.shopImg
-                                  .split(",")
-                                  .map((e) => e.trim())
-                                  .toList()
-                              : [];
-
-                      final String imageUrl =
-                          images.isNotEmpty
-                              ? "http://65.2.140.93/${images.first}"
-                              : AppAssets.saloonx;
-
-                      return _recommendedCard(
-                        image: imageUrl,
-                        width: screenWidth * 0.45,
-                        title: item.shopName.isNotEmpty ? item.shopName : "N/A",
-                        subtitle: item.ownerName,
-                        rating:
-                            item.avgRating != null
-                                ? item.avgRating.toString()
-                                : "N/A",
-                        phone: item.phoneNumber,
-                        location: item.shopAddress,
-                      );
-                    } else if (recommendedState.hasMore) {
-                      return const Center(
+              // Recommended grid
+              recommendedState.when(
+                loading:
+                    () => SizedBox(
+                      height: 300,
+                      child: Center(
                         child: CircularProgressIndicator(color: Colors.teal),
-                      );
-                    } else {
-                      return const SizedBox.shrink();
-                    }
-                  },
-                  childCount:
-                      recommendedState.items.length +
-                      (recommendedState.hasMore ? 1 : 0),
-                ),
+                      ),
+                    ),
+                error:
+                    (err, stack) => Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Text(
+                        "Failed to load recommended items",
+                        style: GoogleFonts.ubuntu(color: Colors.red),
+                      ),
+                    ),
+                data:
+                    (recommended) => Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: PaginatedListView(
+                        scrollController: _scrollController,
+                        offset: 1,
+                        perPage: 6,
+                        totalCount: recommended.length,
+                        isHorizontal: false,
+                        onPaginate: (nextPage) async {
+                          ref.invalidate(recommendedProvider);
+                        },
+                        itemView: GridView.builder(
+                          physics: const NeverScrollableScrollPhysics(),
+                          shrinkWrap: true,
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                crossAxisSpacing: 16,
+                                mainAxisSpacing: 15,
+                                childAspectRatio: 0.7,
+                              ),
+                          itemCount: recommended.length,
+                          itemBuilder: (context, index) {
+                            final item = recommended[index];
+                            return _recommendedCard(
+                              image: AppAssets.saloonx,
+                              width: MediaQuery.of(context).size.width * 0.45,
+                              title:
+                                  item.shopName.isNotEmpty
+                                      ? item.shopName
+                                      : "N/A",
+                              subtitle: item.ownerName,
+                              rating: item.email,
+                              phone: item.phoneNumber,
+                              location: '',
+                            );
+                          },
+                        ),
+                      ),
+                    ),
               ),
-            ),
-
-            const SliverToBoxAdapter(child: SizedBox(height: 20)),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
-  // 🔹 Header
   Widget _buildHeader() {
     return Container(
       decoration: const BoxDecoration(
@@ -234,13 +205,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(22),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.grey.withOpacity(0.2),
-                  blurRadius: 10,
-                  offset: const Offset(0, 5),
-                ),
-              ],
             ),
             child: Row(
               children: [
@@ -252,10 +216,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     decoration: InputDecoration(
                       border: InputBorder.none,
                       hintText: "Search services",
-                      hintStyle: GoogleFonts.ubuntu(
-                        color: Colors.black45,
-                        fontSize: 18,
-                      ),
                     ),
                   ),
                 ),
@@ -267,7 +227,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  // 🔹 Category Item
   Widget _serviceItem(String imageUrl, String title) {
     return Column(
       children: [
@@ -281,17 +240,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           textAlign: TextAlign.center,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.ubuntu(
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: Colors.black87,
-          ),
+          style: GoogleFonts.ubuntu(fontSize: 14, fontWeight: FontWeight.w500),
         ),
       ],
     );
   }
 
-  // 🔹 Recommended Card
   Widget _recommendedCard({
     required String image,
     required String title,
@@ -337,19 +291,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(20),
               ),
-              child: Image.network(
+              child: Image.asset(
                 image,
                 width: double.infinity,
                 height: 120,
                 fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Image.asset(
-                    AppAssets.saloonx,
-                    width: double.infinity,
-                    height: 120,
-                    fit: BoxFit.cover,
-                  );
-                },
               ),
             ),
             Expanded(

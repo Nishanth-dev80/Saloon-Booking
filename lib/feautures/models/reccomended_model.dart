@@ -9,7 +9,7 @@ class ReccomendedModel {
     return ReccomendedModel(data: list);
   }
 
-  get items => null;
+  List<ReccomendedData> get items => data;
 }
 
 class ReccomendedData {

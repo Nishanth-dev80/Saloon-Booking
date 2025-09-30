@@ -18,7 +18,7 @@ class SuccessFailedModel {
         errors: List<Error>.from(json["errors"].map((x) => Error.fromJson(x))),
     );
 
-  String? get message => null;
+   String? get message => 'Failed to load data';
 
     Map<String, dynamic> toJson() => {
         "status": status,

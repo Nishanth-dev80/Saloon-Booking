@@ -10,6 +10,7 @@ class PaginatedListView extends StatefulWidget {
   final bool enabledPagination;
   final bool reverse;
   final bool isHorizontal;
+
   const PaginatedListView({
     super.key,
     required this.scrollController,
@@ -36,8 +37,8 @@ class _PaginatedListViewState extends State<PaginatedListView> {
   void initState() {
     super.initState();
 
-    _offset = 1;
-    _offsetList = [1];
+    _offset = widget.offset ?? 1;
+    _offsetList = [_offset];
 
     widget.scrollController.addListener(() {
       if (widget.scrollController.position.pixels ==
@@ -45,9 +46,7 @@ class _PaginatedListViewState extends State<PaginatedListView> {
           widget.totalCount != null &&
           !_isLoading &&
           widget.enabledPagination) {
-        if (mounted) {
-          _paginate();
-        }
+        if (mounted) _paginate();
       }
     });
   }
@@ -61,52 +60,20 @@ class _PaginatedListViewState extends State<PaginatedListView> {
         _isLoading = true;
       });
       await widget.onPaginate(_offset);
-      setState(() {
-        _isLoading = false;
-      });
-    } else {
-      if (_isLoading) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
+      setState(() => _isLoading = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (widget.offset != null) {
-      _offset = widget.offset;
-      _offsetList = [];
-      for (int index = 1; index <= widget.offset!; index++) {
-        _offsetList.add(index);
-      }
-    }
     return Column(
       children: [
-        widget.reverse
-            ? const SizedBox()
-            : widget.isHorizontal
-            ? Row(
-              children: [
-                widget.itemView,
-                if (_isLoading)
-                  const Padding(
-                    padding: EdgeInsets.only(right: 20),
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                SizedBox(width: 20),
-              ],
-            )
-            : widget.itemView,
-        ((widget.totalCount == null ||
-                _offset! >= (widget.totalCount! / widget.perPage!).ceil() ||
-                _offsetList.contains(_offset! + 1)))
-            ? const SizedBox()
-            : widget.isHorizontal
-            ? const SizedBox()
-            : const SizedBox(),
-        widget.reverse ? widget.itemView : const SizedBox(),
+        widget.itemView,
+        if (_isLoading)
+          const Padding(
+            padding: EdgeInsets.all(10),
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
       ],
     );
   }

@@ -9,8 +9,8 @@ import 'package:groomglam/confiq/app_style.dart';
 import 'package:groomglam/feautures/models/login_model.dart';
 import 'package:groomglam/feautures/models/success_failed_model.dart';
 import 'package:groomglam/feautures/screens/reset_password_screen.dart';
-import 'package:groomglam/repo/auth_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:groomglam/repo/auth_provider.dart';
 import 'package:groomglam/utils/sharedpref_local.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {

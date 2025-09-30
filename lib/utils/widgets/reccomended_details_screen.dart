@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:groomglam/feautures/models/shop_image_model.dart';
-import 'package:groomglam/repo/auth_provider.dart';
+import 'package:groomglam/repo/auth_repo.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 final shopimgProvider = FutureProvider.autoDispose<ShopImageModel>((ref) async {
