@@ -62,7 +62,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (result is LoginModel) {
         await AppSharedPrefs.setInt(AppSharedKeys.userId, result.data.userId);
         await AppSharedPrefs.setString(AppSharedKeys.uId, result.data.uId);
-        await AppSharedPrefs.setString(AppSharedKeys.token, result.data.token);
+      
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

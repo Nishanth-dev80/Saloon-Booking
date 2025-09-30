@@ -11,7 +11,7 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 class LoggingInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-
+    String token = AppSharedPrefs.getString(AppSharedKeys.token);
     if (token.isNotEmpty && options.path != AppEndpoints.sendOtp) {
       options.headers['Authorization'] = 'Bearer $token';
     }

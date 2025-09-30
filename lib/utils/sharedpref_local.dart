@@ -75,7 +75,7 @@ class AppSharedPrefs {
   static Future<void> clearSharedData() async {
     await Future.wait([
       _prefs.remove(AppSharedKeys.isLoggedIn),
-      _prefs.remove(AppSharedKeys.token),
+     
     ]);
   }
 }
@@ -84,7 +84,7 @@ class AppSharedPrefs {
 class AppSharedKeys {
   static const String onboardingComplete = "onboardingComplete";
   static const String isLoggedIn = "isLoggedIn";
-
+  
   static const String userId = 'userId';
   static const String mobile = 'mobile';
   static const String uId = 'uId';
