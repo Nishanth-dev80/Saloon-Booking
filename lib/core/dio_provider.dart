@@ -7,7 +7,7 @@ import 'api_error.dart';
 
 
 // live
-String baseUrl = 'http://65.2.140.93/api';
+String baseUrl = 
 
 
 Dio dio() {

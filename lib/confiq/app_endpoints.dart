@@ -1,5 +1,5 @@
 class AppEndpoints {
-  static const String baseUrl = 'http://65.2.140.93';
+  static const String baseUrl = 
   static const String sendOtp = '/customer/auth/forget-password';
   static const String verifyOtp = '/customer/auth/verify-otp';
   static const String resetpass = '/customer/auth/change-password';

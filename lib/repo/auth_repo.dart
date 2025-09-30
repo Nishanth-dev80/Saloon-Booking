@@ -4,7 +4,6 @@ import 'package:groomglam/feautures/models/login_model.dart';
 import 'package:groomglam/feautures/models/reccomended_model.dart';
 import 'package:groomglam/feautures/models/reset_password.dart';
 import 'package:groomglam/feautures/models/password_update_model';
-import 'package:groomglam/feautures/models/shop_image_model.dart';
 import 'package:groomglam/feautures/models/success_failed_model.dart';
 import 'package:groomglam/feautures/models/verify_otp_model.dart';
 import 'package:groomglam/confiq/app_endpoints.dart';
@@ -111,16 +110,7 @@ class AuthRepo {
     );
   }
 
-  //ShopImage
-  static Future<dynamic> shopimgRepo() {
-    return run<dynamic>(
-      request: () => dio().get(AppEndpoints.shopimg),
-      parse: (data) {
-        return ShopImageModel.fromJson(data);
-      },
-      errorParse: (error) {
-        return SuccessFailedModel.fromJson(error);
-      },
-    );
-  }
+  static shopimgRepo() {}
+
+
 }

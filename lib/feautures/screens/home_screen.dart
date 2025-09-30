@@ -18,6 +18,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   final TextEditingController searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
+  int currentPage = 1;
+  final int perPage = 10;
+
   Future<void> _refreshData() async {
     ref.invalidate(categoriesProvider);
     ref.invalidate(recommendedProvider);
@@ -26,7 +29,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final categoriesAsync = ref.watch(categoriesProvider);
-    final recommendedState = ref.watch(recommendedProvider(1));
+    final recommendedState = ref.watch(recommendedProvider((1)));
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -113,12 +116,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: PaginatedListView(
                         scrollController: _scrollController,
-                        offset: 1,
-                        perPage: 6,
-                        totalCount: recommended.length,
+                        offset: currentPage,
+                        perPage: perPage,
+                        totalCount:
+                            recommended.data.isEmpty
+                                ? null
+                                : recommended.data.length,
                         isHorizontal: false,
                         onPaginate: (nextPage) async {
-                          ref.invalidate(recommendedProvider);
+                          ref.invalidate(recommendedProvider((nextPage!)));
                         },
                         itemView: GridView.builder(
                           physics: const NeverScrollableScrollPhysics(),
@@ -130,9 +136,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 mainAxisSpacing: 15,
                                 childAspectRatio: 0.7,
                               ),
-                          itemCount: recommended.length,
+                          itemCount: recommended.data.length,
                           itemBuilder: (context, index) {
-                            final item = recommended[index];
+                            final item = recommended.data[index];
                             return _recommendedCard(
                               image: AppAssets.saloonx,
                               width: MediaQuery.of(context).size.width * 0.45,

@@ -40,18 +40,18 @@ final categoriesProvider = FutureProvider<List<CircleData>>((ref) async {
   return [];
 });
 
-final recommendedListProvider = StateProvider<List<ReccomendedData>>((ref) => []);
-
-
-final recommendedProvider = FutureProvider.family<List<ReccomendedData>, int>((ref, page) async {
-  final response = await AuthRepo.reccomendedRepo(page: page);
-  if (response is ReccomendedModel) {
-    return response.items;
-  }
-  return [];
+final recommendedProvider = FutureProvider.family<ReccomendedModel, int>((ref, page,
+) async {
+  return await AuthRepo.reccomendedRepo(page: page);
 });
 
 //shop image provider
 final shopimgProvider = FutureProvider<dynamic>((ref) async {
   return await AuthRepo.shopimgRepo();
 });
+
+
+// final recommendedProvider = FutureProvider.family<List<ReccomendedData>, int>((ref, page) async {
+//   final response = await AuthRepo.reccomendedRepo(page: page); // returns ReccomendedModel
+//   return response.data; // return the list of ReccomendedData
+// });
